@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Thesis Writing Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f3ff;
+            color: #26213b;
+        }
+
+        header {
+            background: #6d35cc;
+            color: white;
+            padding: 25px 8%;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            margin-bottom: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px #24104a12;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            margin: 14px 0 7px;
+            font-weight: bold;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #d8d1e7;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        button {
+            background: #6d35cc;
+            color: white;
+            border: 0;
+            border-radius: 7px;
+            padding: 12px 17px;
+            margin-top: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #5424a6;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #f7f4ff;
+            padding: 18px;
+            border-radius: 8px;
+            line-height: 1.7;
+        }
+
+        .notice {
+            background: #fff7dc;
+            padding: 12px;
+            border-radius: 7px;
+            margin: 12px 0;
+        }
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .stat {
+            background: #eee7ff;
+            padding: 14px;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 650px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <h1>AI Thesis Writing Assistant</h1>
+    <p>Organize research, draft thesis sections, and improve academic writing.</p>
+</header>
+
+<main>
+    <section class="card">
+        <h2>1. Thesis Structure Generator</h2>
+
+        <form method="POST">
+            <input type="hidden" name="action" value="outline">
+
+            <label>Thesis title</label>
+            <input name="title" value="{{ title }}" required>
+
+            <label>Research topic</label>
+            <input name="topic" value="{{ topic }}" required>
+
+            <button type="submit">Generate Structure</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>2. Abstract Generator</h2>
+
+        <form method="POST">
+            <input type="hidden" name="action" value="abstract">
+
+            <label>Research topic</label>
+            <input name="topic" value="{{ topic }}" required>
+
+            <label>Research objective</label>
+            <textarea name="objective" required>{{ objective }}</textarea>
+
+            <label>Research methodology</label>
+            <textarea name="method" required>{{ method }}</textarea>
+
+            <button type="submit">Generate Abstract Draft</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>3. Citation Generator</h2>
+
+        <form method="POST">
+            <input type="hidden" name="action" value="citation">
+
+            <div class="grid">
+                <div>
+                    <label>Author</label>
+                    <input name="author" value="{{ author }}" required>
+                </div>
+
+                <div>
+                    <label>Publication year</label>
+                    <input name="year" type="number"
+                           value="{{ year }}" required>
+                </div>
+
+                <div>
+                    <label>Reference title</label>
+                    <input name="title" value="{{ title }}" required>
+                </div>
+
+                <div>
+                    <label>Publisher or source</label>
+                    <input name="publisher" value="{{ publisher }}" required>
+                </div>
+            </div>
+
+            <label>Citation style</label>
+            <select name="citation_style">
+                <option value="APA"
+                    {% if citation_style == "APA" %}selected{% endif %}>
+                    APA
+                </option>
+                <option value="IEEE"
+                    {% if citation_style == "IEEE" %}selected{% endif %}>
+                    IEEE
+                </option>
+            </select>
+
+            <button type="submit">Generate Citation</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>4. Academic Writing Assistant</h2>
+
+        <form method="POST">
+            <input type="hidden" name="action" value="improve">
+
+            <label>Enter your paragraph</label>
+            <textarea name="source_text" required>{{ source_text }}</textarea>
+
+            <button type="submit">Suggest Improvements</button>
+        </form>
+
+        <form method="POST">
+            <input type="hidden" name="action" value="analyze">
+
+            <label>Text for analysis</label>
+            <textarea name="source_text" required>{{ source_text }}</textarea>
+
+            <button type="submit">Analyze Text</button>
+        </form>
+    </section>
+
+    {% if message %}
+    <section class="card">
+        <div class="notice">{{ message }}</div>
+    </section>
+    {% endif %}
+
+    {% if result %}
+    <section class="card">
+        <h2>Output</h2>
+        <pre id="result">{{ result }}</pre>
+        <button type="button" onclick="copyResult()">Copy Output</button>
+    </section>
+    {% endif %}
+
+    {% if stats %}
+    <section class="card">
+        <h2>Text Statistics</h2>
+
+        <div class="stats">
+            <div class="stat">
+                <strong>{{ stats.word_count }}</strong><br>
+                Words
+            </div>
+
+            <div class="stat">
+                <strong>{{ stats.sentence_count }}</strong><br>
+                Sentences
+            </div>
+
+            <div class="stat">
+                <strong>{{ stats.average_sentence_length }}</strong><br>
+                Average words per sentence
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="card">
+        <h2>Important Note</h2>
+        <p>Generated text is a draft. Verify research claims and references,
+           and revise the content using your own research and findings.</p>
+    </section>
+</main>
+
+<script>
+    function copyResult() {
+        const result = document.getElementById("result");
+
+        if (result) {
+            navigator.clipboard.writeText(result.innerText)
+                .then(() => alert("Output copied!"))
+                .catch(() => alert("Copy failed. Select and copy the text manually."));
+        }
+    }
+</script>
+</body>
+</html>
