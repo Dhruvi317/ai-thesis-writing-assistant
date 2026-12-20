@@ -17,12 +17,24 @@ The application currently provides thesis structure generation, abstract draftin
 
 ## Features
 
-- **Thesis Structure Generation:** Creates a proposed thesis outline.
-- **Abstract Generation:** Produces a draft abstract from the research topic, objective, and methodology.
-- **Citation Generator:** Formats reference information in APA and IEEE styles.
-- **Academic Writing Assistant:** Suggests wording improvements using predefined rules.
+- **Thesis Outline Generator:** Creates a structured outline based on the research topic.
+- **Abstract Generator:** Drafts an abstract using the research objective and methodology.
+- **AI Chapter Content Creator:** Generates draft chapter content from the topic and key points.
+- **Literature Review Assistant:** Extracts and summarizes important sentences from uploaded research documents.
+- **Citation Generator:** Formats reference details in APA and IEEE styles.
+- **Academic Writing Improver:** Suggests wording improvements using predefined rules.
 - **Text Analysis:** Calculates word count, sentence count, and average sentence length.
 
+## Current Limitations
+
+- Generated academic content may require manual editing and fact-checking.
+- Citation details should be verified against the original publications.
+- The Literature Review Assistant currently uses extractive summarization rather than generating new research findings.
+- Advanced language generation and document export may require further development, depending on the current implementation.
+
+## Disclaimer
+
+This tool supports academic writing and research organization. Review generated content for accuracy, verify sources, and follow your institution's academic integrity guidelines.
 ## Installation and Setup
 
 1. Install Python 3.11 or later.
