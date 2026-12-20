@@ -1,286 +1,607 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Thesis Writing Assistant</title>
-
     <style>
-        * {
-            box-sizing: border-box;
+        :root {
+            --bg: #f5f7fc;
+            --surface: #ffffff;
+            --text: #20243a;
+            --muted: #6d748b;
+            --primary: #6558d9;
+            --primary-dark: #5144c3;
+            --primary-soft: #efedff;
+            --border: #e5e8f2;
+            --success-bg: #eaf8f0;
+            --warning-bg: #fff7e3;
+            --shadow: 0 12px 34px rgba(35, 39, 80, 0.06);
         }
 
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 24px; }
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f5f3ff;
-            color: #26213b;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.55;
         }
+        button, input, textarea, select { font: inherit; }
+        a { color: inherit; text-decoration: none; }
 
-        header {
-            background: #6d35cc;
-            color: white;
-            padding: 25px 8%;
+        .app-shell {
+            display: grid;
+            grid-template-columns: 250px minmax(0, 1fr);
+            min-height: 100vh;
         }
-
-        header h1 {
-            margin: 0 0 8px;
+        .sidebar {
+            background: #211d42;
+            color: #fff;
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
         }
-
-        main {
-            max-width: 1000px;
-            margin: 30px auto;
-            padding: 0 18px;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 8px;
         }
-
-        .card {
-            background: white;
-            padding: 24px;
-            margin-bottom: 22px;
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #9b8cff, #6558d9);
+            font-weight: 800;
+            font-size: 20px;
+        }
+        .brand strong { display: block; font-size: 15px; line-height: 1.25; }
+        .brand span { display: block; color: #bcb9d8; font-size: 11px; margin-top: 4px; }
+        .nav-label {
+            padding: 0 10px;
+            color: #a9a5c8;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .nav-list { display: grid; gap: 5px; }
+        .nav-list a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 12px;
+            border-radius: 10px;
+            color: #d8d5ec;
+            font-size: 13px;
+            transition: background .18s, color .18s;
+        }
+        .nav-list a:hover, .nav-list a:focus-visible {
+            background: #39335f;
+            color: #fff;
+            outline: none;
+        }
+        .nav-icon {
+            display: inline-grid;
+            place-items: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: #38325f;
+            font-size: 13px;
+        }
+        .sidebar-note {
+            margin-top: auto;
+            padding: 16px;
+            border: 1px solid #403a68;
+            background: #2b2650;
             border-radius: 14px;
-            box-shadow: 0 4px 18px #24104a12;
+            color: #d7d3ef;
+            font-size: 12px;
+        }
+        .sidebar-note strong { display: block; color: #fff; margin-bottom: 6px; }
+
+        .main-area { min-width: 0; padding: 30px clamp(18px, 4vw, 54px) 42px; }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .eyebrow {
+            color: var(--primary);
+            text-transform: uppercase;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            margin: 0 0 7px;
+        }
+        h1 { margin: 0; font-size: clamp(25px, 3vw, 34px); letter-spacing: -1px; line-height: 1.2; }
+        .topbar-subtitle { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+        .status-pill {
+            flex-shrink: 0;
+            padding: 8px 12px;
+            border: 1px solid #d8d4ff;
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
         }
 
-        .grid {
+        .welcome-panel {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(120deg, #6558d9, #8377ed);
+            color: #fff;
+            border-radius: 20px;
+            padding: clamp(22px, 4vw, 34px);
+            margin-bottom: 26px;
+            box-shadow: 0 14px 35px rgba(101, 88, 217, .2);
+        }
+        .welcome-panel::after {
+            content: "✦";
+            position: absolute;
+            right: 7%;
+            top: -35px;
+            font-size: 170px;
+            color: rgba(255,255,255,.10);
+            pointer-events: none;
+        }
+        .welcome-panel h2 { margin: 0 0 8px; font-size: clamp(20px, 2.4vw, 27px); }
+        .welcome-panel p { margin: 0; max-width: 660px; color: #eeecff; font-size: 14px; }
+        .welcome-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 19px; }
+        .welcome-tags span {
+            border: 1px solid rgba(255,255,255,.25);
+            background: rgba(255,255,255,.12);
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: 11px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 12px;
+            margin: 32px 0 15px;
+        }
+        .section-heading h2 { margin: 0; font-size: 20px; letter-spacing: -.4px; }
+        .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+        .feature-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 18px;
+            align-items: start;
         }
-
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+            min-width: 0;
+            scroll-margin-top: 24px;
+        }
+        .card.full-width { grid-column: 1 / -1; }
+        .card-heading { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+        .card-icon {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            border-radius: 12px;
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            font-size: 18px;
+        }
+        .card h3 { margin: 0; font-size: 16px; letter-spacing: -.2px; }
+        .card-heading p { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 14px;
+        }
+        .field { min-width: 0; }
         label {
             display: block;
-            margin: 14px 0 7px;
-            font-weight: bold;
+            font-size: 12px;
+            font-weight: 700;
+            color: #454a61;
+            margin: 13px 0 7px;
         }
-
-        input, textarea, select {
+        input:not([type="hidden"]):not([type="file"]), textarea, select {
             width: 100%;
-            padding: 11px;
-            border: 1px solid #d8d1e7;
-            border-radius: 7px;
-            font: inherit;
+            min-width: 0;
+            border: 1px solid #dfe3ef;
+            border-radius: 9px;
+            background: #fbfcff;
+            color: var(--text);
+            padding: 11px 12px;
+            outline: none;
+            transition: border-color .18s, box-shadow .18s, background .18s;
         }
-
-        textarea {
-            min-height: 110px;
-            resize: vertical;
+        input:not([type="hidden"]):not([type="file"]):focus, textarea:focus, select:focus {
+            border-color: #9288f0;
+            box-shadow: 0 0 0 3px rgba(101, 88, 217, .12);
+            background: #fff;
         }
-
-        button {
-            background: #6d35cc;
-            color: white;
+        textarea { min-height: 112px; resize: vertical; }
+        input::placeholder, textarea::placeholder { color: #a1a6b8; }
+        input[type="file"] {
+            display: block;
+            width: 100%;
+            border: 1px dashed #c8c3f4;
+            border-radius: 10px;
+            padding: 13px;
+            background: #faf9ff;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        .helper-text { color: var(--muted); font-size: 11px; margin: 7px 0 0; }
+        .primary-button {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
             border: 0;
-            border-radius: 7px;
-            padding: 12px 17px;
-            margin-top: 16px;
+            border-radius: 9px;
+            padding: 12px 15px;
+            margin-top: 17px;
+            background: var(--primary);
+            color: white;
+            font-weight: 750;
+            font-size: 13px;
             cursor: pointer;
-            font-weight: bold;
+            transition: background .18s, transform .18s;
         }
-
-        button:hover {
-            background: #5424a6;
+        .primary-button:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        .primary-button:focus-visible { outline: 3px solid #b9b2ff; outline-offset: 2px; }
+        .notice {
+            background: var(--warning-bg);
+            border: 1px solid #f2dfaa;
+            color: #775b16;
+            padding: 13px 15px;
+            border-radius: 10px;
+            margin: 18px 0;
+            font-size: 13px;
         }
-
-        pre {
+        .output-card { margin-top: 22px; }
+        .output-card h2 { margin: 0 0 14px; font-size: 19px; }
+        .output-text {
             white-space: pre-wrap;
             overflow-wrap: anywhere;
-            background: #f7f4ff;
+            background: #f8f9ff;
+            border: 1px solid var(--border);
+            border-radius: 11px;
             padding: 18px;
-            border-radius: 8px;
-            line-height: 1.7;
+            line-height: 1.75;
+            font-size: 13px;
+            color: #353a52;
+            max-height: 560px;
+            overflow: auto;
         }
-
-        .notice {
-            background: #fff7dc;
-            padding: 12px;
-            border-radius: 7px;
-            margin: 12px 0;
+        .copy-button {
+            width: auto;
+            padding: 10px 15px;
+            margin-top: 12px;
         }
-
         .stats {
-            display: flex;
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 12px;
         }
-
         .stat {
-            background: #eee7ff;
-            padding: 14px;
-            border-radius: 8px;
+            background: #f7f6ff;
+            border: 1px solid #e8e5ff;
+            border-radius: 12px;
+            padding: 16px;
         }
+        .stat strong { display: block; color: var(--primary-dark); font-size: 23px; }
+        .stat span { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+        .important-note {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            background: #f0f8ff;
+            border: 1px solid #d8eafc;
+            color: #3f5d78;
+            border-radius: 13px;
+            padding: 16px;
+            margin-top: 24px;
+            font-size: 12px;
+        }
+        .important-note strong { display: block; margin-bottom: 3px; color: #294864; }
+        footer { text-align: center; color: #858ba0; font-size: 11px; margin-top: 28px; }
 
-        @media (max-width: 650px) {
-            .grid {
-                grid-template-columns: 1fr;
-            }
+        @media (max-width: 950px) {
+            .app-shell { grid-template-columns: 205px minmax(0, 1fr); }
+            .sidebar { padding: 22px 12px; }
+            .main-area { padding: 24px 20px 34px; }
+        }
+        @media (max-width: 720px) {
+            .app-shell { display: block; }
+            .sidebar { padding: 14px 16px; gap: 15px; }
+            .brand { padding: 0; }
+            .sidebar nav { overflow-x: auto; }
+            .nav-label, .sidebar-note { display: none; }
+            .nav-list { display: flex; width: max-content; gap: 5px; }
+            .nav-list a { white-space: nowrap; padding: 8px 10px; font-size: 12px; }
+            .nav-icon { width: 20px; height: 20px; }
+            .main-area { padding: 23px 15px 30px; }
+            .topbar { align-items: flex-start; }
+            .status-pill { font-size: 10px; }
+            .feature-grid { grid-template-columns: 1fr; }
+            .card.full-width { grid-column: auto; }
+        }
+        @media (max-width: 460px) {
+            .topbar { display: block; }
+            .status-pill { display: inline-block; margin-top: 12px; }
+            .field-grid, .stats { grid-template-columns: 1fr; }
+            .card { padding: 17px; }
+            .welcome-panel { border-radius: 15px; }
         }
     </style>
 </head>
-
 <body>
-<header>
-    <h1>AI Thesis Writing Assistant</h1>
-    <p>Organize research, draft thesis sections, and improve academic writing.</p>
-</header>
-
-<main>
-    <section class="card">
-        <h2>1. Thesis Structure Generator</h2>
-
-        <form method="POST">
-            <input type="hidden" name="action" value="outline">
-
-            <label>Thesis title</label>
-            <input name="title" value="{{ title }}" required>
-
-            <label>Research topic</label>
-            <input name="topic" value="{{ topic }}" required>
-
-            <button type="submit">Generate Structure</button>
-        </form>
-    </section>
-
-    <section class="card">
-        <h2>2. Abstract Generator</h2>
-
-        <form method="POST">
-            <input type="hidden" name="action" value="abstract">
-
-            <label>Research topic</label>
-            <input name="topic" value="{{ topic }}" required>
-
-            <label>Research objective</label>
-            <textarea name="objective" required>{{ objective }}</textarea>
-
-            <label>Research methodology</label>
-            <textarea name="method" required>{{ method }}</textarea>
-
-            <button type="submit">Generate Abstract Draft</button>
-        </form>
-    </section>
-
-    <section class="card">
-        <h2>3. Citation Generator</h2>
-
-        <form method="POST">
-            <input type="hidden" name="action" value="citation">
-
-            <div class="grid">
-                <div>
-                    <label>Author</label>
-                    <input name="author" value="{{ author }}" required>
-                </div>
-
-                <div>
-                    <label>Publication year</label>
-                    <input name="year" type="number"
-                           value="{{ year }}" required>
-                </div>
-
-                <div>
-                    <label>Reference title</label>
-                    <input name="title" value="{{ title }}" required>
-                </div>
-
-                <div>
-                    <label>Publisher or source</label>
-                    <input name="publisher" value="{{ publisher }}" required>
-                </div>
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" href="#home" aria-label="AI Thesis Assistant home">
+            <div class="brand-mark">T</div>
+            <div>
+                <strong>ThesisMate AI</strong>
+                <span>Academic workspace</span>
             </div>
+        </a>
 
-            <label>Citation style</label>
-            <select name="citation_style">
-                <option value="APA"
-                    {% if citation_style == "APA" %}selected{% endif %}>
-                    APA
-                </option>
-                <option value="IEEE"
-                    {% if citation_style == "IEEE" %}selected{% endif %}>
-                    IEEE
-                </option>
-            </select>
-
-            <button type="submit">Generate Citation</button>
-        </form>
-    </section>
-
-    <section class="card">
-        <h2>4. Academic Writing Assistant</h2>
-
-        <form method="POST">
-            <input type="hidden" name="action" value="improve">
-
-            <label>Enter your paragraph</label>
-            <textarea name="source_text" required>{{ source_text }}</textarea>
-
-            <button type="submit">Suggest Improvements</button>
-        </form>
-
-        <form method="POST">
-            <input type="hidden" name="action" value="analyze">
-
-            <label>Text for analysis</label>
-            <textarea name="source_text" required>{{ source_text }}</textarea>
-
-            <button type="submit">Analyze Text</button>
-        </form>
-    </section>
-
-    {% if message %}
-    <section class="card">
-        <div class="notice">{{ message }}</div>
-    </section>
-    {% endif %}
-
-    {% if result %}
-    <section class="card">
-        <h2>Output</h2>
-        <pre id="result">{{ result }}</pre>
-        <button type="button" onclick="copyResult()">Copy Output</button>
-    </section>
-    {% endif %}
-
-    {% if stats %}
-    <section class="card">
-        <h2>Text Statistics</h2>
-
-        <div class="stats">
-            <div class="stat">
-                <strong>{{ stats.word_count }}</strong><br>
-                Words
+        <nav aria-label="Main navigation">
+            <div class="nav-label">Workspace</div>
+            <div class="nav-list">
+                <a href="#home"><span class="nav-icon">⌂</span> Overview</a>
+                <a href="#outline"><span class="nav-icon">☷</span> Thesis structure</a>
+                <a href="#chapter"><span class="nav-icon">✎</span> Chapter creator</a>
+                <a href="#abstract"><span class="nav-icon">▤</span> Abstract</a>
+                <a href="#literature"><span class="nav-icon">⌕</span> Literature review</a>
+                <a href="#citation"><span class="nav-icon">❞</span> Citations</a>
+                <a href="#writing"><span class="nav-icon">Aa</span> Writing tools</a>
             </div>
+        </nav>
 
-            <div class="stat">
-                <strong>{{ stats.sentence_count }}</strong><br>
-                Sentences
+        <div class="sidebar-note">
+            <strong>Research responsibly</strong>
+            Use generated content as a starting point. Verify claims, references, and results against your real sources.
+        </div>
+    </aside>
+
+    <main class="main-area" id="home">
+        <div class="topbar">
+            <div>
+                <p class="eyebrow">Your research workspace</p>
+                <h1>AI Thesis Writing Assistant</h1>
+                <p class="topbar-subtitle">A focused space to plan, draft, review, and refine your academic work.</p>
             </div>
+            <div class="status-pill">✦ 7 research tools</div>
+        </div>
 
-            <div class="stat">
-                <strong>{{ stats.average_sentence_length }}</strong><br>
-                Average words per sentence
+        <section class="welcome-panel">
+            <h2>Turn your research ideas into a clear plan.</h2>
+            <p>Choose a tool below to organize your thesis, draft sections, prepare citations, and review the text of a research paper.</p>
+            <div class="welcome-tags">
+                <span>Thesis planning</span>
+                <span>Academic writing</span>
+                <span>Document analysis</span>
+            </div>
+        </section>
+
+        <div class="section-heading">
+            <div>
+                <h2>Your writing tools</h2>
+                <p>Fill in the relevant fields and generate a draft.</p>
             </div>
         </div>
-    </section>
-    {% endif %}
 
-    <section class="card">
-        <h2>Important Note</h2>
-        <p>Generated text is a draft. Verify research claims and references,
-           and revise the content using your own research and findings.</p>
-    </section>
-</main>
+        <div class="feature-grid">
+            <section class="card" id="outline">
+                <div class="card-heading">
+                    <div class="card-icon">☷</div>
+                    <div><h3>Thesis Structure Generator</h3><p>Build a starting outline for your research.</p></div>
+                </div>
+                <form method="POST">
+                    <input type="hidden" name="action" value="outline">
+                    <label for="outline-title">Thesis title</label>
+                    <input id="outline-title" name="title" value="{{ title }}" placeholder="Enter your thesis title" required>
+                    <label for="outline-topic">Research topic</label>
+                    <input id="outline-topic" name="topic" value="{{ topic }}" placeholder="What are you researching?" required>
+                    <button class="primary-button" type="submit">Generate Structure <span aria-hidden="true">→</span></button>
+                </form>
+            </section>
+
+            <section class="card" id="chapter">
+                <div class="card-heading">
+                    <div class="card-icon">✎</div>
+                    <div><h3>Chapter Content Creator</h3><p>Create a preliminary chapter draft.</p></div>
+                </div>
+                <form method="POST">
+                    <input type="hidden" name="action" value="chapter">
+                    <label for="chapter-topic">Research topic</label>
+                    <input id="chapter-topic" name="topic" placeholder="Enter your thesis research topic" required>
+                    <label for="chapter-select">Chapter</label>
+                    <select id="chapter-select" name="chapter" required>
+                        <option value="">Select a chapter</option>
+                        <option value="Introduction">Introduction</option>
+                        <option value="Literature Review">Literature Review</option>
+                        <option value="Research Methodology">Research Methodology</option>
+                        <option value="Results and Discussion">Results and Discussion</option>
+                        <option value="Conclusion and Future Work">Conclusion and Future Work</option>
+                    </select>
+                    <label for="key-points">Key points (one per line)</label>
+                    <textarea id="key-points" name="key_points" placeholder="Background&#10;Research objectives&#10;Scope of the study"></textarea>
+                    <button class="primary-button" type="submit">Generate Chapter Draft <span aria-hidden="true">→</span></button>
+                </form>
+            </section>
+
+            <section class="card" id="abstract">
+                <div class="card-heading">
+                    <div class="card-icon">▤</div>
+                    <div><h3>Abstract Generator</h3><p>Summarize the purpose and planned approach.</p></div>
+                </div>
+                <form method="POST">
+                    <input type="hidden" name="action" value="abstract">
+                    <label for="abstract-topic">Research topic</label>
+                    <input id="abstract-topic" name="topic" value="{{ topic }}" placeholder="Enter the research topic" required>
+                    <label for="objective">Research objective</label>
+                    <textarea id="objective" name="objective" placeholder="What does the research aim to achieve?" required>{{ objective }}</textarea>
+                    <label for="method">Research methodology</label>
+                    <textarea id="method" name="method" placeholder="Describe the planned method" required>{{ method }}</textarea>
+                    <button class="primary-button" type="submit">Generate Abstract Draft <span aria-hidden="true">→</span></button>
+                </form>
+            </section>
+
+            <section class="card" id="literature">
+                <div class="card-heading">
+                    <div class="card-icon">⌕</div>
+                    <div><h3>Literature Review Assistant</h3><p>Extract text and create a quick paper summary.</p></div>
+                </div>
+                <form method="POST" action="/" enctype="multipart/form-data">
+                    <input type="hidden" name="action" value="literature_review">
+                    <label for="research-file">Research paper (PDF or DOCX)</label>
+                    <input type="file" id="research-file" name="research_file" accept=".pdf,.docx" required>
+                    <p class="helper-text">Choose a text-based PDF or a Word document. Maximum upload size: 10 MB.</p>
+                    <button class="primary-button" type="submit">Analyze Research Paper <span aria-hidden="true">→</span></button>
+                </form>
+            </section>
+
+            <section class="card full-width" id="citation">
+                <div class="card-heading">
+                    <div class="card-icon">❞</div>
+                    <div><h3>Citation Generator</h3><p>Format basic reference details in APA or IEEE style. Always verify the final citation.</p></div>
+                </div>
+                <form method="POST">
+                    <input type="hidden" name="action" value="citation">
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="author">Author</label>
+                            <input id="author" name="author" value="{{ author }}" placeholder="Author or organization" required>
+                        </div>
+                        <div class="field">
+                            <label for="year">Publication year</label>
+                            <input id="year" name="year" type="number" min="1000" max="2100" value="{{ year }}" placeholder="e.g. 2025" required>
+                        </div>
+                        <div class="field">
+                            <label for="reference-title">Reference title</label>
+                            <input id="reference-title" name="title" value="{{ title }}" placeholder="Title of the source" required>
+                        </div>
+                        <div class="field">
+                            <label for="publisher">Publisher or source</label>
+                            <input id="publisher" name="publisher" value="{{ publisher }}" placeholder="Journal, publisher, or website" required>
+                        </div>
+                    </div>
+                    <label for="citation-style">Citation style</label>
+                    <select id="citation-style" name="citation_style">
+                        <option value="APA" {% if citation_style == "APA" %}selected{% endif %}>APA</option>
+                        <option value="IEEE" {% if citation_style == "IEEE" %}selected{% endif %}>IEEE</option>
+                    </select>
+                    <button class="primary-button" type="submit">Generate Citation <span aria-hidden="true">→</span></button>
+                </form>
+            </section>
+
+            <section class="card" id="writing">
+                <div class="card-heading">
+                    <div class="card-icon">Aa</div>
+                    <div><h3>Academic Writing Improver</h3><p>Suggest more formal wording for a paragraph.</p></div>
+                </div>
+                <form method="POST">
+                    <input type="hidden" name="action" value="improve">
+                    <label for="improve-text">Your paragraph</label>
+                    <textarea id="improve-text" name="source_text" placeholder="Paste the paragraph you want to improve..." required>{{ source_text }}</textarea>
+                    <button class="primary-button" type="submit">Suggest Improvements <span aria-hidden="true">→</span></button>
+                </form>
+            </section>
+
+            <section class="card" id="analysis">
+                <div class="card-heading">
+                    <div class="card-icon">⌁</div>
+                    <div><h3>Text Analysis</h3><p>Review word counts and common terms.</p></div>
+                </div>
+                <form method="POST">
+                    <input type="hidden" name="action" value="analyze">
+                    <label for="analysis-text">Text for analysis</label>
+                    <textarea id="analysis-text" name="source_text" placeholder="Paste text to analyze..." required>{{ source_text }}</textarea>
+                    <button class="primary-button" type="submit">Analyze Text <span aria-hidden="true">→</span></button>
+                </form>
+            </section>
+        </div>
+
+        {% if message %}
+        <section class="notice" role="status" aria-live="polite">{{ message }}</section>
+        {% endif %}
+
+        {% if result %}
+        <section class="card output-card" aria-live="polite">
+            <h2>Generated output</h2>
+            <pre class="output-text" id="result">{{ result }}</pre>
+            <button class="primary-button copy-button" type="button" onclick="copyResult()">Copy Output</button>
+        </section>
+        {% endif %}
+
+        {% if stats %}
+        <section class="card output-card">
+            <h2>Text statistics</h2>
+            <div class="stats">
+                <div class="stat"><strong>{{ stats.word_count }}</strong><span>Total words</span></div>
+                <div class="stat"><strong>{{ stats.sentence_count }}</strong><span>Sentences</span></div>
+                <div class="stat"><strong>{{ stats.average_sentence_length }}</strong><span>Average words per sentence</span></div>
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="important-note">
+            <div aria-hidden="true">ⓘ</div>
+            <div><strong>Use AI responsibly</strong>Generated content is a starting draft, not a substitute for your own research. Check factual claims, confirm references against the original sources, and follow your institution's academic-integrity rules.</div>
+        </section>
+        <footer>ThesisMate AI · Academic writing workspace</footer>
+    </main>
+</div>
 
 <script>
     function copyResult() {
         const result = document.getElementById("result");
+        if (!result) return;
 
-        if (result) {
+        if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(result.innerText)
                 .then(() => alert("Output copied!"))
-                .catch(() => alert("Copy failed. Select and copy the text manually."));
+                .catch(() => fallbackCopy(result));
+        } else {
+            fallbackCopy(result);
         }
+    }
+
+    function fallbackCopy(element) {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        try {
+            document.execCommand("copy");
+            alert("Output copied!");
+        } catch (error) {
+            alert("Copy failed. Select and copy the text manually.");
+        }
+        selection.removeAllRanges();
     }
 </script>
 </body>
 </html>
+
